@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<section class="section-content padding-y bg">
+    <div class="container">
+
+        <!-- ============================ COMPONENT 1 ================================= -->
+        <div class="card">
+            <div class="row no-gutters">
+                <aside class="col-md-6">
+                    <article class="gallery-wrap">
+                        <div class="img-big-wrap mainImage">
+                            <center><img src="{{ single_product.img_link }}"></center>
+                        </div>
+                    </article>
+                    <ul class="thumb">
+                        <li>
+                            <a href="{{ single_product.img_link }}" target="mainImage"><img src="{{ single_product.img_link }}" alt="Product Image"></a>
+                            {% for i in product_gallery %}
+                                <a href="{{i.img_link}}" target="mainImage"><img src="{{i.img_link}}" alt="Product Image"></a>
+                            {% endfor %}
+                        </li>
+                    </ul>
+                </aside>
+                <main class="col-md-6 border-left">
+
+                    <form id="productForm" action="{% url 'add_cart' single_product.id %}" method="POST">
+                        {% csrf_token %}
+                        <article class="content-body">
+
+                            <h2 class="title">{{ single_product.product_name }}</h2>
+                            <p>{{ single_product.description }}</p>
+                            <div style="display: flex; justify-content: space-between; align-items: center;font-size: 25px; font-weight: 1000;">
+                                <div style="color: #d62c3a;">₹ {{ single_product.mrp_price }} Price</div>
+                                <div style="text-decoration: line-through; color: #888;padding-left: 10px;">₹ {{single_product.sell_price }} MRP</div>
+                                <div style="color: #3ace89;padding-right: 10px;">₹ {{ single_product.off_price }} off</div>
+                            </div>
+
+                            <hr>
+                            <!-- ================= COLOR SELECTION ================= -->
+                            {% if colors %}
+                            <div class="row mb-3">
+                                <div class="col-12"><h6>Choose Color <span class="text-danger">*</span></h6></div>
+                                <div class="col-12 d-flex flex-wrap">
+                                    {% for color in colors %}
+                                        <div class="variation-card"
+                                             style="cursor:pointer; border:1px solid #ddd; padding:10px; margin:5px; border-radius:5px; text-align:center;"
+                                             onclick="selectVariation(this, 'color_input');">
+                                            {{ color.variation_value|capfirst }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="color" id="color_input" required>
+                            </div>
+                            {% endif %}
+
+                            <!-- ================= SIZE SELECTION ================= -->
+                            {% if sizes %}
+                            <div class="row mb-3">
+                                <div class="col-12"><h6>Select Size <span class="text-danger">*</span></h6></div>
+                                <div class="col-12 d-flex flex-wrap">
+                                    {% for size in sizes %}
+                                        <div class="variation-card"
+                                             style="cursor:pointer; border:1px solid #ddd; padding:10px; margin:5px; border-radius:5px; text-align:center;"
+                                             onclick="selectVariation(this, 'size_input');">
+                                            {{ size.variation_value|capfirst }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="size" id="size_input" required>
+                            </div>
+                            {% endif %}
+
+                            <!-- ================= VARIANT SELECTION ================= -->
+                            {% if variants %}
+                            <div class="row mb-3">
+                                <div class="col-12"><h6>Select Variant <span class="text-danger">*</span></h6></div>
+                                <div class="col-12 d-flex flex-wrap">
+                                    {% for variant in variants %}
+                                        <div class="variation-card"
+                                             style="cursor:pointer; border:1px solid #ddd; padding:10px; margin:5px; border-radius:5px; text-align:center;"
+                                             onclick="selectVariation(this, 'variant_input');">
+                                            {{ variant.variation_value|capfirst }}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                                <input type="hidden" name="variant" id="variant_input" required>
+                            </div>
+                            {% endif %}
+
+                            <hr>
+                            {% if single_product.stock <= 0 %}
+                                <h5 class="text-danger">Out of Stock</h5>
+                            {% else %}
+                                <button type="submit" class="btn btn-primary">Add to Cart <i class="fa fa-shopping-cart"></i></button>
+                            {% endif %}
+                        </article>
+                    </form>
+                </main>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ================= JS ================= -->
+<script>
+function selectVariation(card, inputId) {
+    const parent = card.parentElement;
+    parent.querySelectorAll('.variation-card').forEach(c => {
+        c.style.border = '1px solid #ddd';
+        c.style.backgroundColor = '#fff';
+    });
+    card.style.border = '2px solid #007bff';
+    card.style.backgroundColor = '#e7f1ff';
+    document.getElementById(inputId).value = card.textContent.trim();
+}
+
+// Wrap Django template logic in quotes to avoid editor red lines
+const requireColor = "{{ colors|yesno:'true,false' }}" === 'true';
+const requireSize = "{{ sizes|yesno:'true,false' }}" === 'true';
+const requireVariant = "{{ variants|yesno:'true,false' }}" === 'true';
+
+// Form validation
+document.getElementById('productForm').addEventListener('submit', function(e) {
+    if (requireColor && !document.getElementById('color_input').value) {
+        alert('Please select a color.');
+        e.preventDefault();
+        return false;
+    }
+    if (requireSize && !document.getElementById('size_input').value) {
+        alert('Please select a size.');
+        e.preventDefault();
+        return false;
+    }
+    if (requireVariant && !document.getElementById('variant_input').value) {
+        alert('Please select a variant.');
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+
+
+{% endblock %}

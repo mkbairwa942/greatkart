@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+
+<!-- ========================= SECTION MAIN ========================= -->
+<section class="section-intro padding-y-sm">
+	<div class="container">
+		<div class="intro-banner-wrap">
+			<img src="{% static 'images/banners/cover.jpg' %}" class="img-fluid rounded">
+		</div>
+	</div>
+</section>
+<!-- ========================= SECTION MAIN END// ========================= -->
+
+<!-- ========================= SECTION PRODUCTS ========================= -->
+<section class="section-name padding-y-sm">
+	<div class="container">
+
+		<header class="section-heading">
+			<a href="{% url 'store' %}" class="btn btn-outline-primary float-right">See all</a>
+			<h3 class="section-title">Popular products</h3>
+		</header>
+
+		<div class="row">
+			{% if products %}
+				{% for product in products %}
+					<div class="col-6 col-md-3 col-lg-3 col-xl-3 d-flex justify-content-center">
+						<figure class="card"
+							style="border:1.5px solid #888686;
+								   margin: 10px 5px;
+								   border-radius:10px; 
+								   box-shadow: 0 4px 8px rgba(29, 29, 29, 0.600);
+								   transition: transform 0.2s;
+								   display:flex;
+								   flex-direction:column;
+								   width:100%;">
+
+							<!-- Image -->
+							<div style="padding:5px; border-radius:10px; text-align:center; background:#fff;">
+								<a href="{{ product.get_url }}">
+    								<img src="{{ product.img_link }}" 
+										 style="width:100%; border:1.5px solid #888686; border-radius:10px; height:auto;">
+								</a>
+							</div>
+
+							<!-- Details -->
+							<div style="border:1.5px solid #888686; border-radius:10px; margin:5px;">
+								<figcaption style="padding:5px; border-radius:10px; margin-top:5px; background:#fff; flex-grow:1;">
+									
+									<a href="{{ product.get_url }}" 
+									   style="text-decoration:none; color:#000; font-weight:600; padding-left:5px; width:100%;">
+										{{ product.product_name }}
+									</a>
+
+									<a href="{{ product.get_url }}" 
+									   style="text-decoration:none; color:#000; font-weight:400; font-size:small; 
+									          display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; 
+									          padding-left:5px; width:100%;">
+										{{ product.description }}
+									</a>
+
+									<div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; padding-left:5px; font-weight:600;">
+										<div style="color:#d62c3a;">₹ {{ product.mrp_price  }}</div>
+										<div style="text-decoration:line-through; color:#888; padding-left:10px;">₹ {{ product.sell_price }}</div>
+										<div style="color:#3ace89; padding-right:10px;">₹ {{ product.off_price }} off</div>
+									</div>
+								</figcaption>
+							</div>
+						</figure>
+					</div>
+				{% endfor %}
+			{% else %}
+				<div><h2>No result found. Please try again.</h2></div>
+			{% endif %}
+		</div>
+
+		<!-- Pagination -->
+		<!-- Pagination Section -->
+<div class="pagination" style="text-align:center; margin-top:20px;">
+    <span class="step-links">
+
+        {% if products.has_previous %}
+            <a href="?page=1">&laquo; first</a>
+            <a href="?page={{ products.previous_page_number }}">previous</a>
+        {% endif %}
+
+        {% for num in products.paginator.page_range %}
+            {% if num > products.number|add:-3 and num < products.number|add:3 %}
+                {% if products.number == num %}
+                    <span style="font-weight:bold; margin:0 5px;">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" style="margin:0 5px;">{{ num }}</a>
+                {% endif %}
+            {% elif num == 1 or num == products.paginator.num_pages %}
+                {% if num == products.number %}
+                    <span style="font-weight:bold; margin:0 5px;">{{ num }}</span>
+                {% else %}
+                    <a href="?page={{ num }}" style="margin:0 5px;">{{ num }}</a>
+                {% endif %}
+            {% elif num == products.number|add:-3 or num == products.number|add:3 %}
+                <span style="margin:0 5px;">…</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if products.has_next %}
+            <a href="?page={{ products.next_page_number }}">next</a>
+            <a href="?page={{ products.paginator.num_pages }}">last &raquo;</a>
+        {% endif %}
+
+    </span>
+</div>
+
+
+	</div>
+</section>
+
+<style>
+	.card:hover {
+		transform: translateY(-5px);
+		box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+	}
+</style>
+
+{% endblock %}
